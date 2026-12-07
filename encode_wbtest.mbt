@@ -537,3 +537,30 @@ test "interop: encoder q1 output decodable by reference (roundtrip)" {
   // q1 with repeated content should compress
   assert_true(compressed.length() < data.length())
 }
+
+///|
+test "window bits 17 round trips" {
+  // Inputs of 65537..131072 bytes need WBITS=17, which the format encodes with
+  // a 7-bit field (1 + 000 + 000). Emitting only the first 4 bits leaves the
+  // decoder reading header bits as part of the window field, so the stream is
+  // undecodable.
+  let sizes : Array[Int32] = [65536, 65537, 65538, 100000, 131072, 131073]
+  for n in sizes {
+    let data : Array[Byte] = []
+    for i in 0..<n {
+      data.push(b'a' + (i % 26).to_byte())
+    }
+    let input = Bytes::from_array(data)
+    let compressed = brotli_compress(input)
+    let decompressed = brotli_decompress(compressed) catch {
+      _ => {
+        fail("size " + n.to_string() + ": cannot decode own output")
+        continue
+      }
+    }
+    assert_eq(decompressed.length(), input.length())
+    for i in 0..<input.length() {
+      assert_eq(decompressed[i], input[i])
+    }
+  }
+}

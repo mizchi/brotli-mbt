@@ -4,7 +4,7 @@
 fn encode_window_bits(bw : BitWriter, wbits : Int32) -> Unit {
   if wbits == 16 {
     bw.write_bits(1, 0)
-  } else if wbits >= 17 && wbits <= 24 {
+  } else if wbits >= 18 && wbits <= 24 {
     bw.write_bits(1, 1)
     bw.write_bits(3, wbits - 17)
   } else if wbits >= 9 && wbits <= 15 {
